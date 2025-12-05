@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<carSettingItems xmlns:car="http://schemas.android.com/apk/res-auto">
+    <item car:drawableLeft = "@android:drawable/stat_sys_data_bluetooth" car:text="@string/bluetooth_setting" car:fragment="com.example.carsettingapplication.fragment.BluetoothSettingFragment"/>
+    <item car:drawableLeft = "@android:drawable/ic_media_pause" car:text="@string/audio_setting" car:fragment="com.example.carsettingapplication.fragment.AudioSettingFragment"/>
+    <item car:drawableLeft = "@android:drawable/ic_media_pause" car:text="@string/vehicle_setting" car:fragment="com.example.carsettingapplication.fragment.VehicleSettingFragment"/>
+</carSettingItems>

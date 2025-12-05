@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <SwitchPreference android:title="@string/auto_lock" android:key="auto_lock"/>
+    <SwitchPreference android:title="@string/Park_auto_unlock" android:key="park_unlock"/>
+    <SwitchPreference android:key="duplicate_lock"/>
+    <SwitchPreference android:key="drive_mode"/>
+</androidx.preference.PreferenceScreen>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <Preference android:key="bluetooth_device_name" android:title="@string/bluetooth_paring_device_name"/>
+    <PreferenceCategory android:key="bluetooth_available_devices" android:title="@string/bluetooth_pairing"/>
+</androidx.preference.PreferenceScreen>

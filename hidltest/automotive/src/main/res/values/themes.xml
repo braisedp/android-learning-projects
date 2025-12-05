@@ -1,0 +1,4 @@
+<resources>
+
+    <style name="Theme.Hidltest" parent="android:Theme.Material.Light.DarkActionBar" />
+</resources>

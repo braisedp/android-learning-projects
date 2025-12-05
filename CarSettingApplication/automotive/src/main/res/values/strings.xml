@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Settings</string>
+    <string name="seat">Seat</string>
+    <string name="volume_settings">Volume</string>
+    <string name="audio_setting_media">Media</string>
+    <string name="audio_setting_notification">Notification</string>
+    <string name="audio_setting_communication">Communication</string>
+    <string name="audio_setting_navigation">Navigation</string>
+    <string name="audio_setting">audio</string>
+    <string name="bluetooth_switch">Use Bluetooth</string>
+    <string name="bluetooth_setting">bluetooth</string>
+    <string name="bluetooth_pairing">Pair new devices</string>
+    <string name="bluetooth_pairing_avaible">Available devices</string>
+    <string name="bluetooth_paring_device_name">Vehicle name</string>
+    <string name="vehicle_setting">Vehicle setting</string>
+    <string name="auto_lock">Auto door lock</string>
+    <string name="Park_auto_unlock">Park auto unlock</string>
+</resources>

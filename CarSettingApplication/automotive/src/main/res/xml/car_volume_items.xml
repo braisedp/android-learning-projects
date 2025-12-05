@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<carVolumeItems xmlns:car="http://schemas.android.com/apk/res-auto">
+    <item car:usage = "media" car:icon = "@android:drawable/ic_media_ff"
+        car:muteIcon = "@android:drawable/ic_media_pause" car:titleText= "@string/audio_setting_media"/>
+    <item car:usage = "alarm" car:icon = "@android:drawable/ic_media_ff"
+        car:muteIcon = "@android:drawable/ic_media_pause" car:titleText= "@string/audio_setting_media"/>
+    <item car:usage = "notification" car:icon = "@android:drawable/ic_media_ff"
+        car:muteIcon = "@android:drawable/ic_media_pause" car:titleText= "@string/audio_setting_notification"/>
+    <item car:usage = "communication" car:icon = "@android:drawable/ic_media_ff"
+        car:muteIcon = "@android:drawable/ic_media_pause" car:titleText= "@string/audio_setting_communication"/>
+    <item car:usage = "assistance_navigation_guidance" car:icon = "@android:drawable/ic_media_ff"
+        car:muteIcon = "@android:drawable/ic_media_pause" car:titleText= "@string/audio_setting_navigation"/>
+</carVolumeItems>
