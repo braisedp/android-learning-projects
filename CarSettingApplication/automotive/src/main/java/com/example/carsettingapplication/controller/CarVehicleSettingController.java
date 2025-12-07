@@ -1,20 +1,22 @@
 package com.example.carsettingapplication.controller;
 
-import android.car.VehicleAreaDoor;
 import android.car.VehiclePropertyIds;
-import android.car.hardware.CarPropertyValue;
-import android.car.hardware.property.CarPropertyManager;
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
+import android.content.ServiceConnection;
+import android.os.IBinder;
+import android.os.RemoteException;
 import android.util.Log;
-import android.widget.Switch;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.RequiresPermission;
 import androidx.preference.Preference;
 import androidx.preference.SwitchPreference;
 
 import com.example.carsettingapplication.CarSettingApplication;
-import com.example.carsettingapplication.utils.Watcher;
+import com.example.carsettingapplication.ICarPropertySetCallback;
+import com.example.carsettingapplication.ICarPropertySetService;
+import com.example.carsettingapplication.service.CarPropertySetService;
 
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -23,78 +25,88 @@ public class CarVehicleSettingController {
 
     private static final String LOG_TAG = CarVehicleSettingController.class.getName();
 
-    CarPropertyManager mCarPropertyManager;
 
     private Executor mExecutor;
 
+    private ICarPropertySetService mService;
 
-    private final CarPropertyManager.CarPropertyEventCallback mAutoLockCallBack = new CarPropertyManager.CarPropertyEventCallback() {
+    private List<ICarPropertySetCallback> mCallbacks;
 
-        private static final float AUTO_LOCK_SPEED_THRESHOLD = 10.0f;
+    private SwitchPreference mHvacOff;
+
+    private SwitchPreference mHvacAc;
+
+    ServiceConnection connection = new ServiceConnection() {
         @Override
-        public void onChangeEvent(CarPropertyValue carPropertyValue) {
-            if(carPropertyValue.getPropertyId() == VehiclePropertyIds.PERF_VEHICLE_SPEED){
-                if(AUTO_LOCK_SPEED_THRESHOLD < (Float)carPropertyValue.getValue()){
-                    mExecutor.execute(()->{
-                        mCarPropertyManager.setProperty(Boolean.class, VehiclePropertyIds.DOOR_LOCK, VehicleAreaDoor.DOOR_HOOD, true);
-                        mCarPropertyManager.setProperty(Boolean.class, VehiclePropertyIds.DOOR_LOCK, VehicleAreaDoor.DOOR_REAR, true);
-                    });
+        public void onServiceConnected(ComponentName name, IBinder service) {
+            mService = ICarPropertySetService.Stub.asInterface(service);
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            mService = null;
+        }
+    };
+
+    private final Preference.OnPreferenceChangeListener mHvacOffListener = new Preference.OnPreferenceChangeListener() {
+        @Override
+        public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
+            boolean flag = (Boolean) newValue;
+            ICarPropertySetCallback callback = new ICarPropertySetCallback.Stub(){
+
+                @Override
+                public void setStatus(boolean success) throws RemoteException {
+                    mHvacOff.setChecked(success);
+                    synchronized (mCallbacks){
+                        mCallbacks.remove(this);
+                    }
                 }
+            };
+            try {
+                mService.setBooleanCarProperty(VehiclePropertyIds.HVAC_POWER_ON, 1, flag, callback);
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
             }
-        }
-
-
-
-        @Override
-        public void onErrorEvent(int i, int i1) {
-            Log.e(LOG_TAG, "error property id" + i);
-        }
-    };
-
-
-    private final CarPropertyManager.CarPropertyEventCallback mParkUnlockCallback = new CarPropertyManager.CarPropertyEventCallback() {
-        @Override
-        @RequiresPermission("android.car.permission.CONTROL_CAR_DOORS")
-        public void onChangeEvent(CarPropertyValue carPropertyValue) {
-            if(carPropertyValue.getPropertyId() == VehiclePropertyIds.PARKING_BRAKE_ON){
-                mExecutor.execute(()->{
-                    mCarPropertyManager.setProperty(Boolean.class, VehiclePropertyIds.DOOR_LOCK, VehicleAreaDoor.DOOR_HOOD, false);
-                    mCarPropertyManager.setProperty(Boolean.class, VehiclePropertyIds.DOOR_LOCK, VehicleAreaDoor.DOOR_REAR, false);
-                });
+            synchronized (mCallbacks){
+                mCallbacks.add(callback);
             }
-        }
-
-        @Override
-        public void onErrorEvent(int i, int i1) {
-            Log.e(LOG_TAG, "error property id" + i);
-        }
-    };
-
-    private final Preference.OnPreferenceChangeListener mAutoLockListener = new Preference.OnPreferenceChangeListener() {
-        @Override
-        @RequiresPermission("anroid.car.permission.CONTROL_CAR_DOORS")
-        public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
-            boolean flag = (Boolean) newValue;
-            if(flag) mCarPropertyManager.registerCallback(mAutoLockCallBack, VehiclePropertyIds.PERF_VEHICLE_SPEED, CarPropertyManager.SENSOR_RATE_NORMAL);
-            else mCarPropertyManager.unregisterCallback(mAutoLockCallBack);
             return true;
         }
     };
 
-    private final Preference.OnPreferenceChangeListener mParkUnlockListener = new Preference.OnPreferenceChangeListener() {
+    private final Preference.OnPreferenceChangeListener mHvacAcListener = new Preference.OnPreferenceChangeListener() {
         @Override
         public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
             boolean flag = (Boolean) newValue;
-            if(flag) mCarPropertyManager.registerCallback(mParkUnlockCallback, VehiclePropertyIds.PARKING_BRAKE_ON, CarPropertyManager.SENSOR_RATE_ONCHANGE);
-            else mCarPropertyManager.unregisterCallback(mParkUnlockCallback);
+            ICarPropertySetCallback callback = new ICarPropertySetCallback.Stub(){
+
+                @Override
+                public void setStatus(boolean success) throws RemoteException {
+                    mHvacOff.setChecked(success);
+                    synchronized (mCallbacks){
+                        mCallbacks.remove(this);
+                    }
+                }
+            };
+            try {
+                mService.setBooleanCarProperty(VehiclePropertyIds.HVAC_AC_ON, 1, flag, callback);
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+            synchronized (mCallbacks){
+                mCallbacks.add(callback);
+            }
             return true;
         }
     };
 
-    public CarVehicleSettingController(Context context, SwitchPreference autoLock, SwitchPreference parkUnlock) {
-        mCarPropertyManager = ((CarSettingApplication) context.getApplicationContext()).getCarPropertyManger();
+    public CarVehicleSettingController(Context context, SwitchPreference hvacOff, SwitchPreference hvacAc) {
         mExecutor = ((CarSettingApplication) context.getApplicationContext()).getExecutor();
-        autoLock.setOnPreferenceChangeListener(mAutoLockListener);
-        parkUnlock.setOnPreferenceChangeListener(mParkUnlockListener);
+        hvacOff.setOnPreferenceChangeListener(mHvacOffListener);
+        hvacAc.setOnPreferenceChangeListener(mHvacAcListener);
+        mHvacOff = hvacOff;
+        mHvacAc = hvacAc;
+        Intent intent = new Intent(context, CarPropertySetService.class);
+        context.bindService(intent, connection, Context.BIND_AUTO_CREATE);
     }
 }

@@ -22,23 +22,13 @@ public class CarSettingApplication extends Application {
 
     private CarAudioManager mCarAudioManager;
 
-    private CarOccupantZoneManager mCarOccupantZoneManager;
-
-    private BluetoothManager mBluetoothManager;
-
     private CarPropertyManager mCarPropertyManager;
 
     private final Object mCarAudioManagerLock = new Object();
 
-    private final Object mInfoLock = new Object();
-
-    private final Object mBluetoothLock = new Object();
-
     private final Object mCarPropertyMangerLock = new Object();
 
     private Integer mAudioZoneId;
-
-    private Integer mOccupantZoneType;
 
     private Executor mThreadPool;
 
@@ -53,29 +43,17 @@ public class CarSettingApplication extends Application {
     }
 
     private final Car.CarServiceLifecycleListener mCarServiceLifecycleListener = (car, ready) ->{
-        if(! ready){
-            mCarOccupantZoneManager = null;
+        if(!ready){
             synchronized (mCarAudioManagerLock){
                 mCarAudioManager = null;
-            }
-            synchronized (mBluetoothLock){
-                mBluetoothManager = null;
             }
             synchronized (mCarPropertyMangerLock){
                 mCarPropertyManager = null;
             }
             return;
         }
-        mCarOccupantZoneManager
-                = (CarOccupantZoneManager) car.getCarManager(Car.CAR_OCCUPANT_ZONE_SERVICE);
         synchronized (mCarAudioManagerLock){
             mCarAudioManager = (CarAudioManager) car.getCarManager(Car.AUDIO_SERVICE);
-        }
-        synchronized (mInfoLock){
-            updateZoneInfoLocked();
-        }
-        synchronized (mBluetoothLock){
-            mBluetoothManager = getSystemService(BluetoothManager.class);
         }
         synchronized (mCarPropertyMangerLock){
             mCarPropertyManager = (CarPropertyManager) car.getCarManager(Car.PROPERTY_SERVICE);
@@ -91,14 +69,6 @@ public class CarSettingApplication extends Application {
         return mAudioZoneId;
     }
 
-    public int getMyOccupantZoneType(){
-        return mOccupantZoneType;
-    }
-
-    public BluetoothManager getBluetoothManager() {
-        return mBluetoothManager;
-    }
-
     public CarPropertyManager getCarPropertyManger(){
         return mCarPropertyManager;
     }
@@ -106,19 +76,6 @@ public class CarSettingApplication extends Application {
     public Executor getExecutor(){
         return mThreadPool;
     }
-
-
-    private void updateZoneInfoLocked(){
-        if(mCarOccupantZoneManager == null)
-            return;
-        OccupantZoneInfo occupantZoneInfo = mCarOccupantZoneManager.getMyOccupantZone();
-        if(occupantZoneInfo != null){
-            mOccupantZoneType = occupantZoneInfo.occupantType;
-            mAudioZoneId = occupantZoneInfo.zoneId;
-        }
-    }
-
-
 
     @Override
     public void onCreate() {

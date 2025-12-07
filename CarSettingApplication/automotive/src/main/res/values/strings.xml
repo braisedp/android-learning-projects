@@ -13,6 +13,6 @@
     <string name="bluetooth_pairing_avaible">Available devices</string>
     <string name="bluetooth_paring_device_name">Vehicle name</string>
     <string name="vehicle_setting">Vehicle setting</string>
-    <string name="auto_lock">Auto door lock</string>
-    <string name="Park_auto_unlock">Park auto unlock</string>
+    <string name="hvac_off">Hvac Off</string>
+    <string name="hvac_ac_on">AC</string>
 </resources>
